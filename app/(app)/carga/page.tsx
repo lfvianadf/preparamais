@@ -6,6 +6,7 @@ import { DateFilter } from '@/components/shared/date-filter'
 import { CriarSessaoButton } from '@/components/carga/criar-sessao-button'
 import { CargaForm } from '@/components/carga/carga-form'
 import { Activity } from 'lucide-react'
+import { getUsuario, getAtletasAtivos } from '@/lib/queries'
 
 export default async function CargaPage({
   searchParams,
@@ -14,19 +15,15 @@ export default async function CargaPage({
 }) {
   const data = searchParams.data ?? format(new Date(), 'yyyy-MM-dd')
   const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const usuario = await getUsuario(user!.id)
+  if (!usuario) return null
 
-  const { data: sessoesData } = await supabase
-    .from('sessoes_treino')
-    .select('*')
-    .eq('data', data)
-    .order('created_at')
+  const [atletas, { data: sessoesData }] = await Promise.all([
+    getAtletasAtivos(usuario.clube_id),
+    supabase.from('sessoes_treino').select('*').eq('data', data).order('created_at'),
+  ])
   const sessao = sessoesData?.[0] ?? null
-
-  const { data: atletas } = await supabase
-    .from('atletas')
-    .select('*')
-    .eq('ativo', true)
-    .order('nome_profissional')
 
   const { data: cargas } = sessao
     ? await supabase.from('cargas_diarias').select('*').eq('sessao_id', sessao.id)
@@ -48,7 +45,7 @@ export default async function CargaPage({
           action={<CriarSessaoButton data={data} />}
         />
       ) : (
-        <CargaForm sessaoId={sessao.id} atletas={atletas ?? []} cargasExistentes={cargas ?? []} />
+        <CargaForm sessaoId={sessao.id} atletas={atletas} cargasExistentes={cargas ?? []} />
       )}
     </div>
   )

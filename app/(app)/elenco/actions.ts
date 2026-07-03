@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { atletaSchema } from '@/lib/validations/atleta'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function createAtleta(formData: unknown) {
   const parsed = atletaSchema.safeParse(formData)
@@ -25,6 +25,7 @@ export async function createAtleta(formData: unknown) {
   })
 
   if (error) return { error: error.message }
+  revalidateTag('atletas')
   revalidatePath('/elenco')
   return { success: true }
 }
@@ -84,6 +85,7 @@ export async function sincronizarFotosAtletas() {
     }
   }
 
+  revalidateTag('atletas')
   revalidatePath('/elenco')
   return { success: true, atualizados, naoEncontrados }
 }

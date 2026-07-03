@@ -4,31 +4,33 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { DataTable } from '@/components/shared/data-table'
 import { PartidasList } from '@/components/minutagem/partidas-list'
 import { Trophy } from 'lucide-react'
+import { getUsuario, getAtletasAtivos, getPartidas } from '@/lib/queries'
 
 export default async function MinutagemPage() {
   const supabase = createClient()
-  const temporadaAtual = new Date().getFullYear()
+  const { data: { user } } = await supabase.auth.getUser()
+  const usuario = await getUsuario(user!.id)
+  if (!usuario) return null
 
-  const [{ data: partidas }, { data: atletas }, { data: minutagemAtleta }] = await Promise.all([
-    supabase.from('partidas').select('*').order('data', { ascending: false }),
-    supabase.from('atletas').select('*').eq('ativo', true).order('nome_profissional'),
-    supabase
-      .from('v_minutagem_atleta')
-      .select('*')
-      .eq('temporada', temporadaAtual)
-      .order('minutos', { ascending: false }),
+  const temporadaAtual = new Date().getFullYear()
+  const [atletas, partidas] = await Promise.all([
+    getAtletasAtivos(usuario.clube_id),
+    getPartidas(usuario.clube_id),
   ])
 
-  const partidaIds = (partidas ?? []).map((p) => p.id)
-  const { data: estatisticas } = partidaIds.length
-    ? await supabase.from('estatisticas_atleta_partida').select('*').in('partida_id', partidaIds)
-    : { data: [] }
+  const partidaIds = partidas.map((p) => p.id)
+  const [{ data: estatisticas }, { data: minutagemAtleta }] = await Promise.all([
+    partidaIds.length
+      ? supabase.from('estatisticas_atleta_partida').select('*').in('partida_id', partidaIds)
+      : Promise.resolve({ data: [] }),
+    supabase.from('v_minutagem_atleta').select('*').eq('temporada', temporadaAtual).order('minutos', { ascending: false }),
+  ])
 
   return (
     <div>
       <PageHeader title="Minutagem" subtitle="Partidas e resumo da temporada" />
 
-      <PartidasList partidas={partidas ?? []} estatisticas={estatisticas ?? []} atletas={atletas ?? []} />
+      <PartidasList partidas={partidas} estatisticas={estatisticas ?? []} atletas={atletas} />
 
       <div className="mt-8 rounded-lg border border-brand-300 bg-white">
         <div className="border-b border-brand-200 px-4 py-3">

@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { partidaSchema, estatisticaPartidaSchema } from '@/lib/validations/partida'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function criarPartida(formData: unknown) {
   const parsed = partidaSchema.safeParse(formData)
@@ -29,6 +29,7 @@ export async function criarPartida(formData: unknown) {
   })
 
   if (error) return { error: error.message }
+  revalidateTag('partidas')
   revalidatePath('/minutagem')
   return { success: true }
 }
@@ -46,6 +47,7 @@ export async function salvarEstatisticasPartida(partidaId: string, rows: unknown
     if (error) return { error: error.message }
   }
 
+  revalidateTag('partidas')
   revalidatePath('/minutagem')
   return { success: true }
 }
