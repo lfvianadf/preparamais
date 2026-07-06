@@ -17,7 +17,7 @@ const links = [
   { href: '/elenco', label: 'Elenco', icon: Users },
   { href: '/elenco/comparar', label: 'Comparar atletas', icon: GitCompareArrows },
   { href: '/carga', label: 'Carga', icon: Activity },
-  { href: '/qep', label: 'QEP', icon: ClipboardList },
+  { href: '/qep', label: 'Questionários', icon: ClipboardList },
   { href: '/gps', label: 'GPS', icon: Satellite },
   { href: '/minutagem', label: 'Minutagem', icon: Trophy },
   { href: '/avaliacoes', label: 'Avaliações', icon: ClipboardCheck },
