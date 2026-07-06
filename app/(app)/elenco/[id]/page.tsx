@@ -135,7 +135,7 @@ export default async function AtletaPerfilPage({ params }: { params: { id: strin
                   {
                     header: 'ACWR',
                     cell: (row) => (
-                      <span className={cn((row.acwr ?? 0) > 1.5 && 'font-bold')}>{(row.acwr ?? 0).toFixed(2)}</span>
+                      <span className={cn((row.acwr ?? 0) > 1.3 && 'font-bold')}>{(row.acwr ?? 0).toFixed(2)}</span>
                     ),
                   },
                 ]}

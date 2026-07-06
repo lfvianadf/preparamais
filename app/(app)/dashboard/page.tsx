@@ -101,7 +101,7 @@ export default async function DashboardPage() {
                   cell: (row) => {
                     const acwr = row.acwr ?? 0
                     return (
-                      <span className={cn('inline-flex items-center gap-1', acwr > 1.5 && 'font-bold')}>
+                      <span className={cn('inline-flex items-center gap-1', acwr > 1.3 && 'font-bold')}>
                         {acwr < 0.8 && <TrendingDown className="h-3.5 w-3.5 text-brand-500" />}
                         {acwr.toFixed(2)}
                       </span>
