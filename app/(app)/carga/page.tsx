@@ -25,15 +25,25 @@ export default async function CargaPage({
   ])
   const sessao = sessoesData?.[0] ?? null
 
-  const { data: cargas } = sessao
-    ? await supabase.from('cargas_diarias').select('*').eq('sessao_id', sessao.id)
-    : { data: [] }
+  const atletaIds = atletas.map((a) => a.id)
+
+  const [{ data: cargas }, { data: gpsData }, { data: qepPos }] = await Promise.all([
+    sessao
+      ? supabase.from('cargas_diarias').select('*').eq('sessao_id', sessao.id)
+      : Promise.resolve({ data: [] }),
+    sessao && atletaIds.length
+      ? supabase.from('gps_dados').select('atleta_id, minutagem_efetiva').eq('sessao_id', sessao.id).in('atleta_id', atletaIds)
+      : Promise.resolve({ data: [] }),
+    atletaIds.length
+      ? supabase.from('qep_respostas').select('atleta_id, recuperacao').eq('data', data).eq('tipo', 'pos').in('atleta_id', atletaIds)
+      : Promise.resolve({ data: [] }),
+  ])
 
   return (
     <div>
       <PageHeader
         title="Lançamento de carga"
-        subtitle="Tempo e PSE da sessão"
+        subtitle={`Sessão de ${format(new Date(data + 'T12:00:00'), 'dd/MM/yyyy')}`}
         actions={<DateFilter data={data} basePath="/carga" />}
       />
 
@@ -45,7 +55,13 @@ export default async function CargaPage({
           action={<CriarSessaoButton data={data} />}
         />
       ) : (
-        <CargaForm sessaoId={sessao.id} atletas={atletas} cargasExistentes={cargas ?? []} />
+        <CargaForm
+          sessaoId={sessao.id}
+          atletas={atletas}
+          cargasExistentes={cargas ?? []}
+          gpsData={gpsData ?? []}
+          qepPos={qepPos ?? []}
+        />
       )}
     </div>
   )
