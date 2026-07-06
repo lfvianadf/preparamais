@@ -3,7 +3,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { qepSchema } from '@/lib/validations/qep'
 import { format } from 'date-fns'
-import { revalidatePath } from 'next/cache'
 
 export async function upsertQep(formData: unknown) {
   const parsed = qepSchema.safeParse(formData)
@@ -33,6 +32,5 @@ export async function upsertQep(formData: unknown) {
   )
 
   if (error) return { error: error.message }
-  revalidatePath('/qep')
   return { success: true }
 }

@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { cargaSchema } from '@/lib/validations/carga'
-import { revalidatePath } from 'next/cache'
 
 export async function criarSessao(data: string) {
   const supabase = createClient()
@@ -22,7 +21,6 @@ export async function criarSessao(data: string) {
     .single()
 
   if (error) return { error: error.message }
-  revalidatePath('/carga')
   return { success: true, sessao }
 }
 
@@ -46,6 +44,5 @@ export async function salvarCargas(rows: unknown[]) {
     if (error) return { error: error.message }
   }
 
-  revalidatePath('/carga')
   return { success: true }
 }

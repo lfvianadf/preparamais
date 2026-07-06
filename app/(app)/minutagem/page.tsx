@@ -19,18 +19,24 @@ export default async function MinutagemPage() {
   ])
 
   const partidaIds = partidas.map((p) => p.id)
-  const [{ data: estatisticas }, { data: minutagemAtleta }] = await Promise.all([
+  const [{ data: estatisticas }, { data: minutagemAtleta }, { data: torneios }] = await Promise.all([
     partidaIds.length
       ? supabase.from('estatisticas_atleta_partida').select('*').in('partida_id', partidaIds)
       : Promise.resolve({ data: [] }),
     supabase.from('v_minutagem_atleta').select('*').eq('temporada', temporadaAtual).order('minutos', { ascending: false }),
+    supabase.from('torneios').select('id, nome, temporada').eq('clube_id', usuario.clube_id).eq('ativo', true).order('temporada', { ascending: false }).order('nome'),
   ])
 
   return (
     <div>
       <PageHeader title="Minutagem" subtitle="Partidas e resumo da temporada" />
 
-      <PartidasList partidas={partidas} estatisticas={estatisticas ?? []} atletas={atletas} />
+      <PartidasList
+        partidas={partidas}
+        estatisticas={estatisticas ?? []}
+        atletas={atletas}
+        torneios={torneios ?? []}
+      />
 
       <div className="mt-8 rounded-lg border border-brand-300 bg-white">
         <div className="border-b border-brand-200 px-4 py-3">

@@ -1,8 +1,8 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { revalidateTag } from 'next/cache'
 import { avaliacaoSchema } from '@/lib/validations/avaliacao'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function createAvaliacao(formData: unknown) {
   const parsed = avaliacaoSchema.safeParse(formData)
@@ -13,6 +13,5 @@ export async function createAvaliacao(formData: unknown) {
 
   if (error) return { error: error.message }
   revalidateTag('avaliacoes')
-  revalidatePath('/avaliacoes')
   return { success: true }
 }

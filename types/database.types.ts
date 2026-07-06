@@ -23,6 +23,52 @@ export type ResultadoPartida = 'Vitória' | 'Empate' | 'Derrota'
 export interface Database {
   public: {
     Tables: {
+      torneios: {
+        Row: {
+          id: string
+          clube_id: string
+          nome: string
+          temporada: number
+          ativo: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clube_id: string
+          nome: string
+          temporada?: number
+          ativo?: boolean
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['torneios']['Insert']>
+        Relationships: []
+      }
+      config_formulario: {
+        Row: {
+          id: string
+          clube_id: string
+          tipo: 'pre' | 'pos'
+          campo: string
+          pergunta: string
+          opcoes: string[]
+          ordem: number
+          ativo: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clube_id: string
+          tipo: 'pre' | 'pos'
+          campo: string
+          pergunta: string
+          opcoes?: string[]
+          ordem?: number
+          ativo?: boolean
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['config_formulario']['Insert']>
+        Relationships: []
+      }
       clubes: {
         Row: {
           id: string

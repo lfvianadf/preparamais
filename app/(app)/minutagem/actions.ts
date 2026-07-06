@@ -1,8 +1,8 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { revalidateTag } from 'next/cache'
 import { partidaSchema, estatisticaPartidaSchema } from '@/lib/validations/partida'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function criarPartida(formData: unknown) {
   const parsed = partidaSchema.safeParse(formData)
@@ -30,7 +30,34 @@ export async function criarPartida(formData: unknown) {
 
   if (error) return { error: error.message }
   revalidateTag('partidas')
-  revalidatePath('/minutagem')
+  return { success: true }
+}
+
+export async function editarPartida(id: string, formData: unknown) {
+  const parsed = partidaSchema.safeParse(formData)
+  if (!parsed.success) return { error: 'Dados inválidos.' }
+
+  const supabase = createClient()
+  const { gols_marcados, gols_sofridos } = parsed.data
+  const resultado = gols_marcados > gols_sofridos ? 'Vitória' : gols_marcados < gols_sofridos ? 'Derrota' : 'Empate'
+
+  const { error } = await supabase.from('partidas').update({
+    ...parsed.data,
+    campeonato: parsed.data.campeonato || null,
+    resultado,
+  }).eq('id', id)
+
+  if (error) return { error: error.message }
+  revalidateTag('partidas')
+  return { success: true }
+}
+
+export async function deletarPartida(id: string) {
+  const supabase = createClient()
+  await supabase.from('estatisticas_atleta_partida').delete().eq('partida_id', id)
+  const { error } = await supabase.from('partidas').delete().eq('id', id)
+  if (error) return { error: error.message }
+  revalidateTag('partidas')
   return { success: true }
 }
 
@@ -48,6 +75,5 @@ export async function salvarEstatisticasPartida(partidaId: string, rows: unknown
   }
 
   revalidateTag('partidas')
-  revalidatePath('/minutagem')
   return { success: true }
 }

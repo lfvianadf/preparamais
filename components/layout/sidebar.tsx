@@ -9,6 +9,7 @@ import {
   Trophy,
   ClipboardCheck,
   GitCompareArrows,
+  Settings,
 } from 'lucide-react'
 import { NavItem } from './nav-item'
 
@@ -21,6 +22,7 @@ const links = [
   { href: '/gps', label: 'GPS', icon: Satellite },
   { href: '/minutagem', label: 'Minutagem', icon: Trophy },
   { href: '/avaliacoes', label: 'Avaliações', icon: ClipboardCheck },
+  { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
 
 export function Sidebar() {
